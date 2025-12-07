@@ -4,16 +4,16 @@ public class ProductDto {
     public Long id;
     public String name;
     public String brand;
-    public String description;
     public double price;
-    public boolean active;
+    public int cantidad;
+    public Long sucursalId;
 
-    public ProductDto(Long id, String name, String brand, String description, double price, boolean active) {
+    public ProductDto(Long id, String name, String brand, double price, int cantidad, Long sucursalId) {
         this.id = id;
         this.name = name;
         this.brand = brand;
-        this.description = description;
         this.price = price;
-        this.active = active;
+        this.cantidad = cantidad;
+        this.sucursalId = sucursalId;
     }
 }

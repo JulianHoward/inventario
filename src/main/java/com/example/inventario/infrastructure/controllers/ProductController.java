@@ -2,9 +2,9 @@ package com.example.inventario.infrastructure.controllers;
 
 import com.example.inventario.application.dto.ProductDto;
 import com.example.inventario.application.dto.ProductRequestDto;
-import com.example.inventario.application.services.ProductServices;
-import com.example.inventario.domain.models.Product;
+import com.example.inventario.application.port.in.ProductUseCase;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,30 +15,34 @@ import java.util.List;
 @RequestMapping("/api/products")
 @RequiredArgsConstructor
 public class ProductController {
-    private final ProductServices productServices;
 
+    private final ProductUseCase productUseCase;
+
+    @Value("${sucursal.id}")
+    private Long sucursalId;
+
+    // Productos de la sucursal fija
     @GetMapping
-    public List<ProductDto> getAll() {
-        return productServices.getAll();
+    public List<ProductDto> getAllBySucursal() {
+        return productUseCase.getProductsBySucursalId(sucursalId);
+    }
+
+    // ✅ Nuevo endpoint: todos los productos sin filtrar
+    @GetMapping("/all")
+    public List<ProductDto> getAllProducts() {
+        return productUseCase.getAllProducts();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductDto> getById(@PathVariable Long id) {
-        return productServices.getById(id)
+        return productUseCase.getProductByIdAndSucursalId(id, sucursalId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ProductDto create(@RequestBody ProductRequestDto productRequest) {
-        Product product = new Product(
-                null,
-                productRequest.name,
-                productRequest.brand,
-                productRequest.description,
-                productRequest.price
-        );
-        return productServices.save(product);
+        return productUseCase.createProduct(productRequest, productRequest.sucursalId);
     }
 
     @PutMapping("/{id}")
@@ -46,14 +50,7 @@ public class ProductController {
             @PathVariable Long id,
             @RequestBody ProductRequestDto productRequest) {
         try {
-            Product product = new Product(
-                    id,
-                    productRequest.name,
-                    productRequest.brand,
-                    productRequest.description,
-                    productRequest.price
-            );
-            ProductDto updatedProduct = productServices.update(id, product);
+            ProductDto updatedProduct = productUseCase.updateProduct(id, productRequest, sucursalId);
             return ResponseEntity.ok(updatedProduct);
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
@@ -63,11 +60,10 @@ public class ProductController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         try {
-            productServices.delete(id);
+            productUseCase.deleteProduct(id, sucursalId);
             return ResponseEntity.noContent().build();
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }
     }
-
 }

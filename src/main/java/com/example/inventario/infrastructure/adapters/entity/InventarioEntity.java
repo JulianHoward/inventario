@@ -3,27 +3,27 @@ package com.example.inventario.infrastructure.adapters.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "products")
-public class ProductEntity {
+@Table(name = "inventario")
+public class InventarioEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "sucursal_id", nullable = false)
+    private Long sucursalId;
+
+    @Column(name = "producto", nullable = false, length = 100)
     private String name;
 
     @Column(nullable = false, length = 50)
     private String brand;
 
-    @Column(length = 500)
-    private String description;
-
     @Column(nullable = false)
     private double price;
 
     @Column(nullable = false)
-    private boolean active = true;
+    private int cantidad;
 
     public Long getId() {
         return id;
@@ -31,6 +31,14 @@ public class ProductEntity {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getSucursalId() {
+        return sucursalId;
+    }
+
+    public void setSucursalId(Long sucursalId) {
+        this.sucursalId = sucursalId;
     }
 
     public String getName() {
@@ -49,14 +57,6 @@ public class ProductEntity {
         this.brand = brand;
     }
 
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
     public double getPrice() {
         return price;
     }
@@ -65,23 +65,23 @@ public class ProductEntity {
         this.price = price;
     }
 
-    public boolean isActive() {
-        return active;
+    public int getCantidad() {
+        return cantidad;
     }
 
-    public void setActive(boolean active) {
-        this.active = active;
+    public void setCantidad(int cantidad) {
+        this.cantidad = cantidad;
     }
 
-    public ProductEntity() {
+    public InventarioEntity() {
     }
 
-    public ProductEntity(Long id, String name, String brand, String description, double price, boolean active) {
+    public InventarioEntity(Long id, Long sucursalId, String name, String brand, double price, int cantidad) {
         this.id = id;
+        this.sucursalId = sucursalId;
         this.name = name;
         this.brand = brand;
-        this.description = description;
         this.price = price;
-        this.active = active;
+        this.cantidad = cantidad;
     }
 }

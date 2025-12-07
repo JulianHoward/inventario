@@ -1,3 +1,0 @@
-1|Main Store
-2|Warehouse
-3|Outlet
